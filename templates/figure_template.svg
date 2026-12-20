@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  系列图统一模板：<style> 与 <defs> 整块复制到每一张图，禁止逐图改写；只改正文内容。
+  颜色/字号/线宽全部对应 style_config 的令牌（见各注释后的令牌名），案例改色时两处同步。
+  文本转义：& -> &amp;  < -> &lt;  > -> &gt;  "（属性中）-> &quot;
+  上下标：<tspan baseline-shift="super">上标</tspan> / baseline-shift="sub" 为下标。
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1000" height="600" viewBox="0 0 1000 600"
+     font-family="Arial, 'Helvetica Neue', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+  <defs>
+    <style>
+      /* 令牌映射：fill=palette.node_fill，stroke=palette.stroke */
+      .node-rect { fill: #EAF1F8; stroke: #1F2937; stroke-width: 1.5; rx: 6; }
+      .node-circle { fill: #EAF1F8; stroke: #1F2937; stroke-width: 1.5; }
+      /* 令牌映射：fill=palette.text_primary，font-size=fonts.sizes.node */
+      .node-label { fill: #1F2937; font-size: 20px; text-anchor: middle; dominant-baseline: middle; }
+      /* 令牌映射：stroke=palette.edge */
+      .edge { stroke: #6B7280; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      /* 令牌映射：fill=palette.legend */
+      .edge-label { fill: #374151; font-size: 16px; }
+      /* 令牌映射：fill=palette.title，font-size=fonts.sizes.title */
+      .title { fill: #111827; font-size: 28px; text-anchor: middle; font-weight: bold; }
+      /* 令牌映射：fill=palette.legend，font-size=fonts.sizes.legend */
+      .legend { fill: #374151; font-size: 16px; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3"
+            orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 z" fill="#6B7280"/>
+    </marker>
+    <!--
+      素材符号统一放这里，形如：
+      <symbol id="asset-dna" viewBox="0 0 40 40">...</symbol>
+      每张图用 <use href="#asset-dna" xlink:href="#asset-dna" x="..." y="..." width="40" height="40"/> 复用。
+      同一对象类型在所有图中只用同一个 id，禁止逐图重画。
+    -->
+  </defs>
+
+  <!-- ============ 最小完整示例（替换下面整块正文，保留上方 defs） ============ -->
+  <text x="500" y="50" class="title">Example pathway</text>
+
+  <rect x="80" y="120" width="220" height="70" class="node-rect"/>
+  <text x="190" y="155" class="node-label">Substrate A</text>
+
+  <use href="#asset-dna" xlink:href="#asset-dna" x="380" y="125" width="60" height="60"/>
+
+  <line x1="300" y1="155" x2="376" y2="155" class="edge"/>
+  <text x="338" y="145" class="edge-label">step 1</text>
+
+  <rect x="520" y="120" width="220" height="70" class="node-rect"/>
+  <text x="630" y="155" class="node-label">Product B</text>
+  <line x1="440" y1="155" x2="516" y2="155" class="edge"/>
+
+  <text x="80" y="250" class="legend">Legend: node = state; diamond = enzyme</text>
+  <!-- ============ 示例结束 ============ -->
+</svg>
