@@ -1,13 +1,10 @@
 {
   "case_id": "",
   "figures": [
-    { "id": "figure_01", "svg": "figures/figure_01.svg", "png": "figures/figure_01.png", "title": "" }
+    { "id": "figure_01", "svg": "figures/figure_01.svg", "png": "figures/figure_01.png", "nodes": 0, "labels": [] }
   ],
   "asset_mapping": "asset_mapping.yaml",
   "style_config": "style_config.yaml",
-  "preserved": [
-    { "text": "", "status": "kept" }
-  ],
-  "status": "completed",
-  "notes": ""
+  "status": "ok",
+  "notes": []
 }
