@@ -1,16 +1,6 @@
-# 素材 -> 对象 -> 图稿 的对应关系（可复用）
-# 用法：只写一次；新增/替换图稿时复用既有条目，新增对象才追加条目。
-# 格式：YAML 或 JSON（以案例 output_contract 为准；无约定时用 YAML）。
-schema_version: 1
-case_id: ""            # 从 case.json 填入
-assets: {}
-# 每个素材一条，形如（source 区分素材来源）：
-# assets:
-#   asset-dna:
-#     object_type: dna_helix               # 该素材代表的对象类型
-#     source: assets/asset-dna.svg         # 现成素材文件路径（复用，不重画）；无现成文件时写新建符号的位置
-#     source_kind: file                    # file=复用现成文件 | symbol=由描述新建符号
-#     appearance: "双螺旋，两条互为旋转的带状线，主色 primary，线宽 2"
-#     used_in: [figure_01, figure_03]      # 在哪些图稿中出现
-#     count_per_figure: { figure_01: 2, figure_03: 1 }   # 每图数量（与案例要求一致）
-# 图稿 id 命名与 result.json 的 figures[].id 保持一致。
+# Asset mapping (reusable) — object type -> symbol id.
+# render.py writes this file. New object types append new entries; existing entries stay unchanged.
+mapping:
+  # "<object_type>": "<symbol-id>"
+sources:
+  # "<object_type>": "<source file path or 'generated-glyph'>"
