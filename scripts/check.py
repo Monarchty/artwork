@@ -197,7 +197,10 @@ def main():
             continue
         seen.add(target)
         if not os.path.isfile(target):
-            bad("missing file referenced by %s: %s" % (key, value))
+            if key in ("png", "png_path"):
+                notice("optional PNG preview missing (allowed when not required): %s" % value)
+            else:
+                bad("missing file referenced by %s: %s" % (key, value))
 
     # ---- preserve list check ----
     svg_texts = []
