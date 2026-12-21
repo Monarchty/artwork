@@ -1,11 +1,6 @@
-# 系列图样式配置（单一事实源）
-# 用法：只写一次；所有图稿统一引用。案例给出的样式规则是权威，本文件只提供结构与默认占位。
-# 格式：YAML 或 JSON（以案例 output_contract 为准；无约定时用 YAML）。
-# 对应关系：figure_template.svg 中的每个颜色/字号/线宽都能在本文件找到对应令牌，两处必须同步。
-schema_version: 1
-case_id: ""            # 从 case.json 填入
-
-palette:               # 色名 -> HEX；对象类别到颜色的映射固定，禁止逐图改动
+# Style configuration (reusable) — frozen tokens for the whole series.
+# render.py writes this file; edit it to change the palette/fonts and re-run to propagate.
+colors:
   primary: "#2C5F8A"
   secondary: "#5AA469"
   accent: "#D98324"
@@ -13,51 +8,19 @@ palette:               # 色名 -> HEX；对象类别到颜色的映射固定，
   neutral: "#6B7280"
   background: "#FFFFFF"
   stroke: "#1F2937"
-  node_fill: "#EAF1F8"      # 节点浅底色（模板 .node-rect/.node-circle）
-  text_primary: "#1F2937"   # 节点标签色（模板 .node-label）
-  title: "#111827"          # 标题色（模板 .title）
-  legend: "#374151"         # 图例/连线标签色（模板 .legend/.edge-label）
-  edge: "#6B7280"           # 连线/箭头色（模板 .edge、marker）
-  object_colors: {}         # 例: molecule: "#2C5F8A", cell: "#5AA469"
-
+  node_fill: "#EAF1F8"
+  text: "#1F2937"
+  title: "#111827"
+  edge: "#6B7280"
 fonts:
-  label: 'Arial, "Helvetica Neue", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif'
-  mono: '"DejaVu Sans Mono", monospace'
-  cjk: '"Microsoft YaHei", "Noto Sans CJK SC", sans-serif'
-  sizes:               # 按基准画布宽 base_width 给定
-    title: 28
-    node: 20
-    legend: 16
-    tick: 14
-
-strokes:
-  main: 2
-  minor: 1.5
-  outline: 1.5
-  corner_radius: 6
-  join: round
-  cap: round
-
-arrows:
-  marker_id: arrow
-  shape: solid-triangle
-  size: 8
-  color: "#6B7280"     # 与 palette.edge 一致
-
-icons:
-  fill_mode: flat      # flat | light-fill
-  outline: true
-  shadow: false
-  gradient: false
-
-# 基准画布与缩放：实际画布宽 != base_width 时，字号与线宽按 (实际宽 / base_width) 等比换算；
-# 高度变化不缩放字号/线宽，只影响版式纵向布局。
-canvas:
-  base_width: 1000
-  base_height: 600
-
-layout:
-  default_orientation: left-right   # left-right | right-left | top-bottom | bottom-top | radial | free
-  spacing: 40
-  align: center
-  text_anchor: middle
+  family: 'Arial, "Helvetica Neue", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif'
+  mono: '"DejaVu Sans Mono", "Consolas", monospace'
+sizes:
+  title: 26
+  node_label: 15
+  edge_label: 13
+  badge: 11
+lines:
+  stroke_width: 1.5
+  edge_width: 1.6
+  node_radius: 6
