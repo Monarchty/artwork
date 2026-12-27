@@ -36,18 +36,28 @@ case.json 的字段名可能不固定，按语义定位（不要死记键名）�
 
 对每张图记录：图 id/标题、版式方向（横向/纵向/自上而下/放射/网格/自由）、对象列表（类型 + 数量 + 全部文字）、连线关系与方向、必须保留项（来自 `preserve`/`keep` 等）。**所有文字逐字记录：不改写、不翻译、不"订正"、不增减**，保留希腊字母、上下标、`±`、箭头、下标单位等的原形。
 
-### 步骤 2 · 写归一化 spec
+### 步骤 2 · （可选）写归一化 spec
 
-把盘点结果写成 `/app/work/spec.json`（格式见下）。**spec 可以最小化**：`render.py --case` 会从 `/input/case.json` 自动补齐缺失的图稿/对象/素材/case_id/契约，spec 只覆盖需要归一化或修正的部分。case.json 结构清晰时，spec 甚至可以只写 `{"case_id": "..."}`；结构特殊或模型拿不准时，再显式列出 figures/nodes/edges。
+case.json 结构清晰时**可跳过本步**，直接进步骤 3（render.py `--case` 自动抽取）。只有需要归一化/修正时才写 `/app/work/spec.json`（格式见下）：覆盖自动抽取不准的图稿/对象/素材/样式，或显式列出 figures/nodes/edges。
 
 ### 步骤 3 · 确定性渲染
+
+最简单（优先）——直接让 render.py 从 case.json 自动抽取，`--spec` 可省略：
+
+```
+python3 <SKILL_DIR>/scripts/render.py --case /input/case.json --output /app/output
+```
+
+如需归一化/修正（自动抽取有误、字段名特殊、要覆盖样式），再写 `/app/work/spec.json` 并加上 `--spec`：
 
 ```
 python3 <SKILL_DIR>/scripts/render.py --spec /app/work/spec.json \
   --case /input/case.json --output /app/output
 ```
 
-生成：`/app/output/figures/*.svg`、`/app/output/style_config.yaml`、`/app/output/asset_mapping.yaml`、`/app/output/result.json`（骨架）。若环境有 `cairosvg`，会顺带生成 PNG。render.py 保证：共享样式与素材符号、XML 转义、`count>1` 数量角标、`lr/tb/left-right/top-bottom/grid/自由坐标` 版式、位图素材复制到 `assets/` 并以 `<image>` 复用。
+生成：`/app/output/figures/*.svg`、`/app/output/style_config.yaml`、`/app/output/asset_mapping.yaml`、`/app/output/result.json`（含 case_id、figures、assets、mapping、style、preserved、counts 等，覆盖契约字段）。若环境有 `cairosvg`，会顺带生成 PNG。render.py 保证：共享样式与素材符号、XML 转义、`count>1` 数量角标、`lr/tb/left-right/top-bottom/grid/自由坐标` 版式、位图素材复制到 `assets/` 并以 `<image>` 复用。
+
+渲染后**检查输出**：图数、每图节点数、文字是否与输入一致；不一致就写 spec 覆盖后重跑。
 
 ### 步骤 4 · PNG 预览（仅当案例/契约要求 PNG 时）
 
