@@ -30,6 +30,8 @@ case.json 的字段名可能不固定，按语义定位（不要死记键名）�
 
 **对象→素材的绑定是硬约束**：某对象被指定用某素材时，必须照用，不得换成近似物。素材可能是①现成文件（路径）或②文字描述（无文件）；现成文件要复用并登记来源。
 
+**参考样式（图或规则）优先读取**：若案例给出参考样式图（非内容图），先识读其配色、字体、线宽、图标风格与节点画法，抽取成 style 令牌写进 spec 的 `style` 字段（如 `{"primary":"#…","node_shape":"…"}`），再跑 render.py；参考图只作外观依据，不逐图临摹。案例给的是明确样式规则时，同样冻结进 `style`。
+
 ## 工作流程（按序执行）
 
 ### 步骤 1 · 盘点（只读，不生成）
@@ -100,7 +102,7 @@ python3 <SKILL_DIR>/scripts/render.py --spec /app/work/spec.json \
 }
 ```
 
-要点：`nodes[].label` 是图上文字，必须与输入逐字一致；`count` 是对象数量；`edges[].label` 是连线/步骤说明，`from`/`to` 可用节点 id 或标签原文；`orientation` 取 `lr`/`tb`/`rl`/`bt` 或 `left-right`/`top-bottom` 等完整写法，或用 `grid`（`{"rows":2,"columns":2}`）；`type` 与 `assets` 的键对应，决定用哪个素材。`assets` 每项给 `source`（现成 svg/png 文件路径，直接复用）或 `description`（文字描述，生成占位符号）。`output_contract` 若与 case.json 相同，可省略（render.py 会用 `--case` 读取）。
+要点：`nodes[].label` 是图上文字，必须与输入逐字一致；`count` 是对象数量；`edges[].label` 是连线/步骤说明，`from`/`to` 可用节点 id 或标签原文；`orientation` 取 `lr`/`tb`/`rl`/`bt` 或 `left-right`/`top-bottom` 等完整写法，或用 `grid`（`{"rows":2,"columns":2}`）；`type` 与 `assets` 的键对应，决定用哪个素材与节点形状。`assets` 每项给 `source`（现成 svg/png 文件路径，直接复用）、`description`（文字描述）或 `shape`（节点形状 `rect`/`ellipse`/`diamond`/`hexagon`，未指定时按对象类型循环分配，保证同类对象画法一致、异类可区分）。`output_contract` 若与 case.json 相同，可省略（render.py 会用 `--case` 读取）。
 
 ## 默认样式（仅当案例未指定时）
 
