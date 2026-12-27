@@ -72,6 +72,9 @@ TYPE_COLORS = [
     "#2E8B8B", "#C2612B", "#4E7AB5", "#7B8B5A", "#A05E8C",
 ]
 
+# Distinct node shapes cycled across object types, so "同类对象画法一致、异类可区分".
+SHAPE_CYCLE = ["rect", "ellipse", "diamond", "hexagon"]
+
 RASTER_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 
 
@@ -341,7 +344,43 @@ def layout_positions(nodes, fig, style):
 # Render
 # --------------------------------------------------------------------------- #
 
-def render_node(node, pos, style, sym, img):
+def build_shapes(assets):
+    """object type -> node shape. Honors assets[t]['shape']/['node_shape'], else cycles."""
+    shapes = {}
+    if isinstance(assets, dict):
+        for idx, (t, a) in enumerate(assets.items()):
+            s = None
+            if isinstance(a, dict):
+                s = a.get("shape") or a.get("node_shape")
+            shapes[str(t)] = str(s).strip().lower() if s else SHAPE_CYCLE[idx % len(SHAPE_CYCLE)]
+    return shapes
+
+
+def node_shape_xml(shape, cx, cy, w, h, rx, fill, stroke, sw):
+    """Return the SVG element(s) for a node of the given shape."""
+    attrs = 'fill="%s" stroke="%s" stroke-width="%s"' % (esc(fill), esc(stroke), esc(sw))
+    shape = (shape or "rect").lower()
+    if shape in ("diamond", "rhombus"):
+        return ('<polygon points="%d,%d %d,%d %d,%d %d,%d" %s/>'
+                % (int(cx), int(cy - h / 2), int(cx + w / 2), int(cy),
+                   int(cx), int(cy + h / 2), int(cx - w / 2), int(cy), attrs))
+    if shape in ("ellipse", "circle", "oval"):
+        return '<ellipse cx="%d" cy="%d" rx="%d" ry="%d" %s/>' % (
+            int(cx), int(cy), int(w / 2), int(h / 2), attrs)
+    if shape in ("hexagon", "hex"):
+        import math
+        r = max(w, h) / 2.0
+        pts = []
+        for i in range(6):
+            ang = math.pi / 6 + i * math.pi / 3
+            pts.append("%d,%d" % (int(cx + r * math.cos(ang)), int(cy + r * math.sin(ang))))
+        return '<polygon points="%s" %s/>' % (" ".join(pts), attrs)
+    # default: rounded rectangle
+    return ('<rect x="%d" y="%d" width="%d" height="%d" rx="%s" %s/>'
+            % (int(cx - w / 2), int(cy - h / 2), int(w), int(h), esc(rx), attrs))
+
+
+def render_node(node, pos, style, sym, img, shape="rect"):
     x, y, w = pos
     h = 46
     label = str(node.get("label", node["id"]))
@@ -349,13 +388,16 @@ def render_node(node, pos, style, sym, img):
     rx = x - w / 2
     ry = y - h / 2
     parts = []
-    if img:
+    shape = (shape or "rect").lower()
+    is_rect = shape in ("rect", "rounded", "rectangle", "box", "square")
+
+    if is_rect and img:
         parts.append('<image href="%s" xlink:href="%s" x="%d" y="%d" width="34" height="34" '
                      'preserveAspectRatio="xMidYMid meet"/>'
                      % (esc(img), esc(img), int(rx + 6), int(ry + 6)))
         tx = rx + 46
         anchor = "start"
-    elif sym:
+    elif is_rect and sym:
         parts.append('<use href="#%s" xlink:href="#%s" x="%d" y="%d" width="34" height="34"/>'
                      % (esc(sym), esc(sym), int(rx + 6), int(ry + 6)))
         tx = rx + 46
@@ -363,10 +405,9 @@ def render_node(node, pos, style, sym, img):
     else:
         tx = x
         anchor = "middle"
-    parts.append('<rect x="%d" y="%d" width="%d" height="%d" rx="%s" '
-                 'fill="%s" stroke="%s" stroke-width="%s"/>'
-                 % (int(rx), int(ry), int(w), int(h), esc(style["node_radius"]),
-                    esc(style["node_fill"]), esc(style["primary"]), esc(style["stroke_width"])))
+
+    parts.append(node_shape_xml(shape, x, y, w, h, style["node_radius"],
+                                style["node_fill"], style["primary"], style["stroke_width"]))
     parts.append('<text x="%d" y="%d" text-anchor="%s" dominant-baseline="middle" '
                  'font-family="%s" font-size="%s" fill="%s">%s</text>'
                  % (int(tx), int(y + 1), anchor, esc(style["font_family"]),
@@ -417,7 +458,7 @@ def _resolve_edges(edges, nodes):
     return out
 
 
-def render_figure(fig, style, asset_defs, obj_to_sym, obj_to_img):
+def render_figure(fig, style, asset_defs, obj_to_sym, obj_to_img, obj_to_shape=None):
     nodes_raw = fig.get("nodes") or fig.get("objects") or fig.get("items")
     nodes = []
     if isinstance(nodes_raw, list):
@@ -466,7 +507,8 @@ def render_figure(fig, style, asset_defs, obj_to_sym, obj_to_img):
         t = str(node.get("type")) if node.get("type") else None
         sym = obj_to_sym.get(t) if t else None
         img = obj_to_img.get(t) if t else None
-        body.append(render_node(node, positions[node["id"]], style, sym, img))
+        shp = (obj_to_shape or {}).get(t, "rect") if t else "rect"
+        body.append(render_node(node, positions[node["id"]], style, sym, img, shp))
 
     labels = [str(n.get("label", n["id"])) for n in nodes]
     edge_labels = [str(e.get("label")) for e in edges if e.get("label")]
@@ -679,6 +721,7 @@ def main(argv=None):
     style = merge_style(spec.get("style"))
     assets = spec.get("assets") or spec.get("素材") or {}
     asset_defs, obj_to_sym, obj_to_img, _mapping = prepare_assets(assets, style, args.output)
+    obj_to_shape = build_shapes(assets)
 
     figs_dir = os.path.join(args.output, "figures")
     os.makedirs(figs_dir, exist_ok=True)
@@ -689,7 +732,7 @@ def main(argv=None):
     count_per_figure = {}
     for fig in (spec.get("figures") or spec.get("图稿") or []):
         svg_text, n_nodes, labels, edge_labels = render_figure(
-            fig, style, asset_defs, obj_to_sym, obj_to_img)
+            fig, style, asset_defs, obj_to_sym, obj_to_img, obj_to_shape)
         fid = str(fig.get("id") or "figure")
         safe = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in fid) or "figure"
         svg_path = os.path.join(figs_dir, safe + ".svg")
