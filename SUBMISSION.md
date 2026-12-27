@@ -13,7 +13,7 @@
 入口 `SKILL.md` 携带有效 `name`/`description` YAML frontmatter。核心设计是**把一致性从“口头要求”变成“机制保证”**：风格一致与内容逐字保留不靠模型手写多张 SVG（会漂移、会漏字、会转义出错），而是交给确定性渲染器；模型只做它擅长的一步——把 case 输入翻译成一份归一化 spec。文件分工：
 
 - `SKILL.md`：五步流程（盘点 → 写 spec → 跑 render.py → 补 PNG → 定稿 result.json）+ 归一化 spec 格式 + 默认样式令牌 + 兜底手写路径 + 限制与预算。
-- `scripts/render.py`：**确定性 SVG 渲染器**（Python 3 标准库，可选 `cairosvg` 光栅化）。读入 spec，生成一套共享 `<defs>`（样式 + 箭头 + 素材符号）与逐字转义的每图 SVG、`style_config.yaml`、`asset_mapping.yaml`、`result.json` 骨架；节点宽度按标签自适应，`count>1` 自动画数量角标，支持 `lr/rl/tb/bt/grid/自由坐标` 版式；`--case` 可从 case.json 自动补齐缺失的图稿/对象/素材/契约；位图素材复制到 `assets/` 并以 `<image>` 复用。
+- `scripts/render.py`：**确定性 SVG 渲染器**（Python 3 标准库，可选 `cairosvg` 光栅化）。读入 spec，生成一套共享 `<defs>`（样式 + 箭头 + 素材符号）与逐字转义的每图 SVG、`style_config.yaml`、`asset_mapping.yaml`、`result.json` 骨架；节点宽度按标签自适应，`count>1` 自动画数量角标，支持 `lr/rl/tb/bt/grid/自由坐标` 版式，节点形状按对象类型区分（`rect/ellipse/diamond/hexagon`，可覆盖）；`--case` 可从 case.json 自动补齐缺失的图稿/对象/素材/契约；位图素材复制到 `assets/` 并以 `<image>` 复用。
 - `templates/spec.template.json`：归一化 spec 的起手模板（字段尽量少、可省略的用默认值）。
 - `templates/figure_template.svg`：render.py 不可用时的手写兜底骨架（共享 `<style>` + `<marker>` + 最小示例，含 CJK 回退与 `xlink:href`）。
 - `templates/style_config.template.yaml` / `asset_mapping.template.yaml` / `result.template.json`：与 render.py 输出一致的配置/映射/结果结构模板。
